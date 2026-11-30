@@ -223,19 +223,6 @@ public class MainApp {
 
     private void deleteUser() {
         requireUser();
-        System.out.print("Yakin hapus user " + currentUser.getName() + "? (y/n): ");
-        String answer = scanner.nextLine().trim();
-        if (answer.equalsIgnoreCase("y")) {
-            // TODO: hapus juga log user lewat deleteByUser di tiap service
-            userRepo.delete(currentUser.getId());
-            System.out.println("User dihapus.");
-            currentUser = null;
-        } else {
-            System.out.println("Dibatalkan.");
-        }
-    }   
-    private void deleteUser() {
-        requireUser();
         System.out.print("Yakin hapus user " + currentUser.getName()
                 + " beserta semua datanya? (y/n): ");
         String answer = scanner.nextLine().trim();
