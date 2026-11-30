@@ -5,10 +5,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+
 public class Meal {
 
     private String id;
     private MealType type;
+    private String userId;
     private LocalDate date;
     private List<FoodItem> foods = new ArrayList<>(); // composition
 
@@ -35,4 +37,6 @@ public class Meal {
     public MealType getType() { return type; }
     public LocalDate getDate() { return date; }
     public List<FoodItem> getFoods() { return new ArrayList<>(foods); }
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 }

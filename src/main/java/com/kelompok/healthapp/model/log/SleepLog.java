@@ -9,6 +9,7 @@ public class SleepLog {
 
     private String id;
     private LocalDateTime sleepTime;
+    private String userId;
     private LocalDateTime wakeTime;
 
     public SleepLog(LocalDateTime sleepTime, LocalDateTime wakeTime) {
@@ -30,4 +31,6 @@ public class SleepLog {
     public String getId() { return id; }
     public LocalDateTime getSleepTime() { return sleepTime; }
     public LocalDateTime getWakeTime() { return wakeTime; }
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 }

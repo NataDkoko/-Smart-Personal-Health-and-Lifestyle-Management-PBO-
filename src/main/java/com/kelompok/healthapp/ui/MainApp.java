@@ -1,6 +1,7 @@
 package com.kelompok.healthapp.ui;
 
 import com.kelompok.healthapp.exception.DataNotFoundException;
+import com.kelompok.healthapp.exception.GoalNotSetException;
 import com.kelompok.healthapp.exception.InvalidInputException;
 import com.kelompok.healthapp.exception.StorageException;
 import com.kelompok.healthapp.model.ActivityLevel;
@@ -8,46 +9,54 @@ import com.kelompok.healthapp.model.BmiCategory;
 import com.kelompok.healthapp.model.Gender;
 import com.kelompok.healthapp.model.HealthProfile;
 import com.kelompok.healthapp.model.User;
-import com.kelompok.healthapp.repository.JsonRepository;
-import com.kelompok.healthapp.repository.Repository;
-import com.kelompok.healthapp.service.CalorieCalculator;
-import com.kelompok.healthapp.service.MifflinStJeorCalculator;
-import com.kelompok.healthapp.exception.GoalNotSetException;
-import com.kelompok.healthapp.model.goal.GainWeightGoal;
-import com.kelompok.healthapp.model.goal.Goal;
-import com.kelompok.healthapp.model.goal.LoseWeightGoal;
-import com.kelompok.healthapp.model.goal.MaintainWeightGoal;
-import com.kelompok.healthapp.service.GoalService;
 import com.kelompok.healthapp.model.activity.Activity;
 import com.kelompok.healthapp.model.activity.CardioActivity;
 import com.kelompok.healthapp.model.activity.FlexibilityActivity;
 import com.kelompok.healthapp.model.activity.StrengthActivity;
+import com.kelompok.healthapp.model.goal.GainWeightGoal;
+import com.kelompok.healthapp.model.goal.Goal;
+import com.kelompok.healthapp.model.goal.LoseWeightGoal;
+import com.kelompok.healthapp.model.goal.MaintainWeightGoal;
 import com.kelompok.healthapp.model.log.SleepLog;
 import com.kelompok.healthapp.model.log.WaterLog;
 import com.kelompok.healthapp.model.nutrition.Meal;
 import com.kelompok.healthapp.model.nutrition.MealType;
+import com.kelompok.healthapp.repository.JsonRepository;
+import com.kelompok.healthapp.repository.Repository;
 import com.kelompok.healthapp.service.ActivityService;
+import com.kelompok.healthapp.service.CalorieCalculator;
+import com.kelompok.healthapp.service.GoalService;
 import com.kelompok.healthapp.service.HydrationService;
+import com.kelompok.healthapp.service.MifflinStJeorCalculator;
 import com.kelompok.healthapp.service.NutritionService;
 import com.kelompok.healthapp.service.SleepService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
 
 public class MainApp {
 
     private final Scanner scanner = new Scanner(System.in);
+
+    // ---------- penyimpanan & service ----------
     private final Repository<User> userRepo =
             new JsonRepository<>("data/users.json", User.class, User::getId);
     private final CalorieCalculator calculator = new MifflinStJeorCalculator();
     private final GoalService goalService = new GoalService(userRepo, calculator);
-    private final ActivityService activityService = new ActivityService();
-    private final NutritionService nutritionService = new NutritionService();
-    private final HydrationService hydrationService = new HydrationService();
-    private final SleepService sleepService = new SleepService();
+
+    private final ActivityService activityService = new ActivityService(
+            new JsonRepository<>("data/activities.json", Activity.class, Activity::getId));
+    private final NutritionService nutritionService = new NutritionService(
+            new JsonRepository<>("data/meals.json", Meal.class, Meal::getId));
+    private final HydrationService hydrationService = new HydrationService(
+            new JsonRepository<>("data/water_logs.json", WaterLog.class, WaterLog::getId));
+    private final SleepService sleepService = new SleepService(
+            new JsonRepository<>("data/sleep_logs.json", SleepLog.class, SleepLog::getId));
+
     private User currentUser; // user yang sedang dipakai
 
     public static void main(String[] args) {
@@ -74,6 +83,7 @@ public class MainApp {
                     case "10" -> addWater();
                     case "11" -> addSleep();
                     case "12" -> showTodayTracking();
+                    // TODO Anggota 3: dashboard, rekomendasi
                     case "0" -> running = false;
                     default -> System.out.println("Pilihan tidak valid.");
                 }
@@ -108,6 +118,8 @@ public class MainApp {
         System.out.println("0. Keluar");
         System.out.print("Pilih: ");
     }
+
+    // ==================== USER & PROFIL ====================
 
     private void registerUser() {
         System.out.print("Nama: ");
@@ -193,7 +205,10 @@ public class MainApp {
             System.out.println("Dibatalkan.");
         }
     }
-        private void setGoal() {
+
+    // ==================== TARGET ====================
+
+    private void setGoal() {
         requireUser();
         System.out.println("Jenis target:");
         System.out.println("1. Turun berat badan");
@@ -229,7 +244,10 @@ public class MainApp {
             System.out.println(e.getMessage());
         }
     }
-        private void addActivity() {
+
+    // ==================== TRACKING ====================
+
+    private void addActivity() {
         requireUser();
         System.out.println("Jenis aktivitas:");
         System.out.println("1. Cardio");
@@ -247,6 +265,7 @@ public class MainApp {
             case 3 -> activity = new FlexibilityActivity(name, minutes);
             default -> throw new InvalidInputException("Pilih 1, 2, atau 3");
         }
+        activity.setUserId(currentUser.getId());
         activityService.addActivity(activity);
         double burned = activity.calculateCaloriesBurned(currentUser.getProfile().getWeightKg());
         System.out.printf("Tercatat. Kalori terbakar: %.0f kkal%n", burned);
@@ -276,6 +295,7 @@ public class MainApp {
             System.out.print("Tambah makanan lagi? (y/n): ");
             more = scanner.nextLine().trim().equalsIgnoreCase("y");
         }
+        meal.setUserId(currentUser.getId());
         nutritionService.addMeal(meal);
         System.out.printf("Tercatat. Total kalori: %.0f kkal%n", meal.getTotalCalories());
     }
@@ -283,12 +303,16 @@ public class MainApp {
     private void addWater() {
         requireUser();
         int ml = readInt("Volume air (ml): ");
-        hydrationService.addWater(new WaterLog(ml));
+        WaterLog log = new WaterLog(ml);
+        log.setUserId(currentUser.getId());
+        hydrationService.addWater(log);
+
+        String uid = currentUser.getId();
         double weight = currentUser.getProfile().getWeightKg();
         System.out.printf("Tercatat. Progres hari ini: %d ml dari %.0f ml (%.0f%%)%n",
-                hydrationService.getTotalMl(LocalDate.now()),
+                hydrationService.getTotalMl(uid, LocalDate.now()),
                 hydrationService.getTarget(weight),
-                hydrationService.getProgressPercent(LocalDate.now(), weight));
+                hydrationService.getProgressPercent(uid, LocalDate.now(), weight));
     }
 
     private void addSleep() {
@@ -303,6 +327,7 @@ public class MainApp {
             sleepTime = sleepTime.minusDays(1); // tidur malam sebelumnya
         }
         SleepLog log = new SleepLog(sleepTime, wakeTime);
+        log.setUserId(currentUser.getId());
         sleepService.addSleep(log);
         System.out.printf("Tercatat. Durasi: %.1f jam (%s)%n",
                 log.getDurationHours(), sleepService.assess(log.getDurationHours()));
@@ -310,21 +335,23 @@ public class MainApp {
 
     private void showTodayTracking() {
         requireUser();
+        String uid = currentUser.getId();
         LocalDate today = LocalDate.now();
         double weight = currentUser.getProfile().getWeightKg();
-        double sleepHours = sleepService.getTotalHours(today);
+        double sleepHours = sleepService.getTotalHours(uid, today);
 
         System.out.println("--- Ringkasan " + today + " ---");
-        System.out.printf("Kalori masuk    : %.0f kkal%n", nutritionService.getTotalCaloriesIn(today));
+        System.out.printf("Kalori masuk    : %.0f kkal%n", nutritionService.getTotalCaloriesIn(uid, today));
         System.out.printf("Kalori terbakar : %.0f kkal%n",
-                activityService.getTotalCaloriesBurned(today, weight));
+                activityService.getTotalCaloriesBurned(uid, today, weight));
         System.out.printf("Air             : %d ml (%.0f%% dari target)%n",
-                hydrationService.getTotalMl(today),
-                hydrationService.getProgressPercent(today, weight));
+                hydrationService.getTotalMl(uid, today),
+                hydrationService.getProgressPercent(uid, today, weight));
         System.out.printf("Tidur           : %.1f jam (%s)%n",
                 sleepHours, sleepService.assess(sleepHours));
     }
-    // ---------- helper ----------
+
+    // ==================== HELPER ====================
 
     private void requireUser() {
         if (currentUser == null) {
@@ -351,6 +378,15 @@ public class MainApp {
             return Double.parseDouble(text);
         } catch (NumberFormatException e) {
             throw new InvalidInputException("Harus berupa angka");
+        }
+    }
+
+    private LocalTime readTime(String prompt) {
+        System.out.print(prompt);
+        try {
+            return LocalTime.parse(scanner.nextLine().trim());
+        } catch (DateTimeParseException e) {
+            throw new InvalidInputException("Format jam harus HH:mm, contoh 06:30");
         }
     }
 

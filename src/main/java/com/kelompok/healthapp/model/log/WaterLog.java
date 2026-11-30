@@ -8,6 +8,7 @@ public class WaterLog {
 
     private String id;
     private int volumeMl;
+    private String userId;
     private LocalDate date;
 
     public WaterLog(int volumeMl) {
@@ -30,4 +31,6 @@ public class WaterLog {
     public String getId() { return id; }
     public int getVolumeMl() { return volumeMl; }
     public LocalDate getDate() { return date; }
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 }
