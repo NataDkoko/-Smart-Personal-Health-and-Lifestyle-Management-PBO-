@@ -30,6 +30,8 @@ import com.kelompok.healthapp.service.HydrationService;
 import com.kelompok.healthapp.service.MifflinStJeorCalculator;
 import com.kelompok.healthapp.service.NutritionService;
 import com.kelompok.healthapp.service.SleepService;
+import com.kelompok.healthapp.util.ValidationUtil;
+import com.kelompok.healthapp.util.ValidationUtil;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -179,9 +181,29 @@ public class MainApp {
 
         System.out.print("Berat baru (kg) [sekarang " + p.getWeightKg() + "]: ");
         String w = scanner.nextLine().trim();
-        if (!w.isEmpty()) {
-            p.setWeightKg(parseDouble(w));
+        Double newWeight = w.isEmpty() ? null : parseDouble(w);
+
+        System.out.print("Tinggi baru (cm) [sekarang " + p.getHeightCm() + "]: ");
+        String h = scanner.nextLine().trim();
+        Double newHeight = h.isEmpty() ? null : parseDouble(h);
+
+        // validasi dulu, baru ubah (supaya tidak setengah berubah)
+        if (newWeight != null) {
+            ValidationUtil.requirePositive(newWeight, "Berat badan");
         }
+        if (newHeight != null) {
+            ValidationUtil.requirePositive(newHeight, "Tinggi badan");
+        }
+        if (newWeight != null) {
+            p.setWeightKg(newWeight);
+        }
+        if (newHeight != null) {
+            p.setHeightCm(newHeight);
+        }
+
+        userRepo.save(currentUser);
+        System.out.println("Profil berhasil diperbarui.");
+    }
 
         System.out.print("Tinggi baru (cm) [sekarang " + p.getHeightCm() + "]: ");
         String h = scanner.nextLine().trim();
@@ -193,13 +215,19 @@ public class MainApp {
         System.out.println("Profil berhasil diperbarui.");
     }
 
-    private void deleteUser() {
+       private void deleteUser() {
         requireUser();
-        System.out.print("Yakin hapus user " + currentUser.getName() + "? (y/n): ");
+        System.out.print("Yakin hapus user " + currentUser.getName()
+                + " beserta semua datanya? (y/n): ");
         String answer = scanner.nextLine().trim();
         if (answer.equalsIgnoreCase("y")) {
-            userRepo.delete(currentUser.getId());
-            System.out.println("User dihapus.");
+            String uid = currentUser.getId();
+            activityService.deleteByUser(uid);
+            nutritionService.deleteByUser(uid);
+            hydrationService.deleteByUser(uid);
+            sleepService.deleteByUser(uid);
+            userRepo.delete(uid);
+            System.out.println("User dan semua datanya dihapus.");
             currentUser = null;
         } else {
             System.out.println("Dibatalkan.");
@@ -323,7 +351,10 @@ public class MainApp {
         LocalDate today = LocalDate.now();
         LocalDateTime wakeTime = LocalDateTime.of(today, wake);
         LocalDateTime sleepTime = LocalDateTime.of(today, sleep);
-        if (!sleep.isBefore(wake)) {
+        if (sleep.equals(wake)) {
+            throw new InvalidInputException("Jam tidur dan jam bangun tidak boleh sama");
+        }
+        if (sleep.isAfter(wake)) {
             sleepTime = sleepTime.minusDays(1); // tidur malam sebelumnya
         }
         SleepLog log = new SleepLog(sleepTime, wakeTime);
