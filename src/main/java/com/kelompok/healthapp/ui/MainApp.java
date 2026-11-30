@@ -34,6 +34,7 @@ import com.kelompok.healthapp.service.SleepService;
 import com.kelompok.healthapp.service.recommendation.RecommendationEngine;
 import com.kelompok.healthapp.util.ValidationUtil;
 
+import java.util.function.Function;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -51,15 +52,19 @@ public class MainApp {
     private final CalorieCalculator calculator = new MifflinStJeorCalculator();
     private final GoalService goalService = new GoalService(userRepo, calculator);
 
-    private final ActivityService activityService = new ActivityService(
-            new JsonRepository<>("data/activities.json", Activity.class, Activity::getId));
-    private final NutritionService nutritionService = new NutritionService(
-            new JsonRepository<>("data/meals.json", Meal.class, Meal::getId));
-    private final HydrationService hydrationService = new HydrationService(
-            new JsonRepository<>("data/water_logs.json", WaterLog.class, WaterLog::getId));
-    private final SleepService sleepService = new SleepService(
-            new JsonRepository<>("data/sleep_logs.json", SleepLog.class, SleepLog::getId));
+    private final Repository<Activity> activityRepo =
+            new JsonRepository<>("data/activities.json", Activity.class, Activity::getId);
+    private final Repository<Meal> mealRepo =
+            new JsonRepository<>("data/meals.json", Meal.class, Meal::getId);
+    private final Repository<WaterLog> waterRepo =
+            new JsonRepository<>("data/water_logs.json", WaterLog.class, WaterLog::getId);
+    private final Repository<SleepLog> sleepRepo =
+            new JsonRepository<>("data/sleep_logs.json", SleepLog.class, SleepLog::getId);
 
+    private final ActivityService activityService = new ActivityService(activityRepo);
+    private final NutritionService nutritionService = new NutritionService(mealRepo);
+    private final HydrationService hydrationService = new HydrationService(waterRepo);
+    private final SleepService sleepService = new SleepService(sleepRepo);
     private final DailySummaryService summaryService = new DailySummaryService(
             goalService, activityService, nutritionService, hydrationService, sleepService);
     private final RecommendationEngine recommendationEngine =
@@ -228,6 +233,24 @@ public class MainApp {
         } else {
             System.out.println("Dibatalkan.");
         }
+    }   
+    private void deleteUser() {
+        requireUser();
+        System.out.print("Yakin hapus user " + currentUser.getName()
+                + " beserta semua datanya? (y/n): ");
+        String answer = scanner.nextLine().trim();
+        if (answer.equalsIgnoreCase("y")) {
+            String uid = currentUser.getId();
+            deleteLogsOf(activityRepo, Activity::getId, Activity::getUserId, uid);
+            deleteLogsOf(mealRepo, Meal::getId, Meal::getUserId, uid);
+            deleteLogsOf(waterRepo, WaterLog::getId, WaterLog::getUserId, uid);
+            deleteLogsOf(sleepRepo, SleepLog::getId, SleepLog::getUserId, uid);
+            userRepo.delete(uid);
+            System.out.println("User dan semua datanya dihapus.");
+            currentUser = null;
+        } else {
+            System.out.println("Dibatalkan.");
+        }
     }
 
     // ==================== TARGET ====================
@@ -381,6 +404,14 @@ public class MainApp {
 
     // ==================== HELPER ====================
 
+    private <T> void deleteLogsOf(Repository<T> repo, Function<T, String> idGetter,
+                                  Function<T, String> userIdGetter, String userId) {
+        for (T item : repo.findAll()) {
+            if (userId.equals(userIdGetter.apply(item))) {
+                repo.delete(idGetter.apply(item));
+            }
+        }
+    }
     private void requireUser() {
         if (currentUser == null) {
             throw new InvalidInputException("Pilih atau daftar user dulu");
