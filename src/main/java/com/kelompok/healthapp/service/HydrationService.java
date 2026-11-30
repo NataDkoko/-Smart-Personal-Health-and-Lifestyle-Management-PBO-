@@ -57,4 +57,15 @@ public class HydrationService {
     public double getProgressPercent(String userId, LocalDate date, double weightKg) {
         return getTotalMl(userId, date) / getTarget(weightKg) * 100;
     }
+        public void deleteByUser(String userId) {
+        List<WaterLog> mine = logs.stream()
+                .filter(l -> Objects.equals(l.getUserId(), userId))
+                .toList();
+        for (WaterLog l : mine) {
+            if (repo != null) {
+                repo.delete(l.getId());
+            }
+        }
+        logs.removeAll(mine);
+    }
 }

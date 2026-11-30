@@ -25,15 +25,14 @@ import com.kelompok.healthapp.repository.JsonRepository;
 import com.kelompok.healthapp.repository.Repository;
 import com.kelompok.healthapp.service.ActivityService;
 import com.kelompok.healthapp.service.CalorieCalculator;
+import com.kelompok.healthapp.service.DailySummaryService;
 import com.kelompok.healthapp.service.GoalService;
 import com.kelompok.healthapp.service.HydrationService;
 import com.kelompok.healthapp.service.MifflinStJeorCalculator;
 import com.kelompok.healthapp.service.NutritionService;
 import com.kelompok.healthapp.service.SleepService;
-import com.kelompok.healthapp.util.ValidationUtil;
-import com.kelompok.healthapp.util.ValidationUtil;
-import com.kelompok.healthapp.service.DailySummaryService;
 import com.kelompok.healthapp.service.recommendation.RecommendationEngine;
+import com.kelompok.healthapp.util.ValidationUtil;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -60,12 +59,14 @@ public class MainApp {
             new JsonRepository<>("data/water_logs.json", WaterLog.class, WaterLog::getId));
     private final SleepService sleepService = new SleepService(
             new JsonRepository<>("data/sleep_logs.json", SleepLog.class, SleepLog::getId));
+
     private final DailySummaryService summaryService = new DailySummaryService(
             goalService, activityService, nutritionService, hydrationService, sleepService);
     private final RecommendationEngine recommendationEngine =
             new RecommendationEngine(goalService, summaryService);
     private final DashboardMenu dashboard =
             new DashboardMenu(summaryService, recommendationEngine);
+
     private User currentUser; // user yang sedang dipakai
 
     public static void main(String[] args) {
@@ -215,29 +216,14 @@ public class MainApp {
         System.out.println("Profil berhasil diperbarui.");
     }
 
-        System.out.print("Tinggi baru (cm) [sekarang " + p.getHeightCm() + "]: ");
-        String h = scanner.nextLine().trim();
-        if (!h.isEmpty()) {
-            p.setHeightCm(parseDouble(h));
-        }
-
-        userRepo.save(currentUser);
-        System.out.println("Profil berhasil diperbarui.");
-    }
-
-       private void deleteUser() {
+    private void deleteUser() {
         requireUser();
-        System.out.print("Yakin hapus user " + currentUser.getName()
-                + " beserta semua datanya? (y/n): ");
+        System.out.print("Yakin hapus user " + currentUser.getName() + "? (y/n): ");
         String answer = scanner.nextLine().trim();
         if (answer.equalsIgnoreCase("y")) {
-            String uid = currentUser.getId();
-            activityService.deleteByUser(uid);
-            nutritionService.deleteByUser(uid);
-            hydrationService.deleteByUser(uid);
-            sleepService.deleteByUser(uid);
-            userRepo.delete(uid);
-            System.out.println("User dan semua datanya dihapus.");
+            // TODO: hapus juga log user lewat deleteByUser di tiap service
+            userRepo.delete(currentUser.getId());
+            System.out.println("User dihapus.");
             currentUser = null;
         } else {
             System.out.println("Dibatalkan.");
@@ -358,12 +344,13 @@ public class MainApp {
         LocalTime sleep = readTime("Jam tidur (HH:mm, contoh 23:00): ");
         LocalTime wake = readTime("Jam bangun (HH:mm, contoh 06:30): ");
 
-        LocalDate today = LocalDate.now();
-        LocalDateTime wakeTime = LocalDateTime.of(today, wake);
-        LocalDateTime sleepTime = LocalDateTime.of(today, sleep);
         if (sleep.equals(wake)) {
             throw new InvalidInputException("Jam tidur dan jam bangun tidak boleh sama");
         }
+
+        LocalDate today = LocalDate.now();
+        LocalDateTime wakeTime = LocalDateTime.of(today, wake);
+        LocalDateTime sleepTime = LocalDateTime.of(today, sleep);
         if (sleep.isAfter(wake)) {
             sleepTime = sleepTime.minusDays(1); // tidur malam sebelumnya
         }
