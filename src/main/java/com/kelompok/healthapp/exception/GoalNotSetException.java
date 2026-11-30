@@ -1,5 +1,7 @@
-package main.java.com.kelompok.healthapp.exception;
+package com.kelompok.healthapp.exception;
 
-public class GoalNotSetException {
-    
+public class GoalNotSetException extends RuntimeException {
+    public GoalNotSetException(String message) {
+        super(message);
+    }
 }
