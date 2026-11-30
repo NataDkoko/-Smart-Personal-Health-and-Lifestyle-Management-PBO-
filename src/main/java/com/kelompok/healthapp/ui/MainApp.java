@@ -12,7 +12,12 @@ import com.kelompok.healthapp.repository.JsonRepository;
 import com.kelompok.healthapp.repository.Repository;
 import com.kelompok.healthapp.service.CalorieCalculator;
 import com.kelompok.healthapp.service.MifflinStJeorCalculator;
-
+import com.kelompok.healthapp.exception.GoalNotSetException;
+import com.kelompok.healthapp.model.goal.GainWeightGoal;
+import com.kelompok.healthapp.model.goal.Goal;
+import com.kelompok.healthapp.model.goal.LoseWeightGoal;
+import com.kelompok.healthapp.model.goal.MaintainWeightGoal;
+import com.kelompok.healthapp.service.GoalService;
 import java.util.List;
 import java.util.Scanner;
 
@@ -22,7 +27,7 @@ public class MainApp {
     private final Repository<User> userRepo =
             new JsonRepository<>("data/users.json", User.class, User::getId);
     private final CalorieCalculator calculator = new MifflinStJeorCalculator();
-
+    private final GoalService goalService = new GoalService(userRepo, calculator);
     private User currentUser; // user yang sedang dipakai
 
     public static void main(String[] args) {
@@ -40,7 +45,8 @@ public class MainApp {
                     case "1" -> registerUser();
                     case "2" -> selectUser();
                     case "3" -> showProfile();
-                    // 4-5: menu target (Anggota 3)
+                    case "4" -> setGoal();
+                    case "5" -> showGoal();
                     case "6" -> updateProfile();
                     case "7" -> deleteUser();
                     // TODO Anggota 2: menu aktivitas, makanan, air, tidur
@@ -67,6 +73,8 @@ public class MainApp {
         System.out.println("1. Daftar user baru");
         System.out.println("2. Pilih user");
         System.out.println("3. Lihat profil & kalori");
+        System.out.println("4. Tetapkan target");
+        System.out.println("5. Lihat target & kebutuhan kalori");
         System.out.println("6. Ubah profil / berat badan");
         System.out.println("7. Hapus user");
         System.out.println("0. Keluar");
@@ -157,7 +165,42 @@ public class MainApp {
             System.out.println("Dibatalkan.");
         }
     }
+        private void setGoal() {
+        requireUser();
+        System.out.println("Jenis target:");
+        System.out.println("1. Turun berat badan");
+        System.out.println("2. Naik berat badan");
+        System.out.println("3. Jaga berat badan");
+        int type = readInt("Pilih nomor: ");
+        double targetWeight = readDouble("Target berat (kg): ");
 
+        Goal goal;
+        switch (type) {
+            case 1 -> goal = new LoseWeightGoal(targetWeight);
+            case 2 -> goal = new GainWeightGoal(targetWeight);
+            case 3 -> goal = new MaintainWeightGoal(targetWeight);
+            default -> throw new InvalidInputException("Pilih 1, 2, atau 3");
+        }
+        goalService.setGoal(currentUser, goal);
+        System.out.println("Target disimpan: " + goal.getDescription());
+    }
+
+    private void showGoal() {
+        requireUser();
+        try {
+            Goal goal = goalService.getGoal(currentUser);
+            double diff = goalService.getWeightDifference(currentUser);
+            System.out.println("--- Target " + currentUser.getName() + " ---");
+            System.out.println("Jenis target     : " + goal.getDescription());
+            System.out.printf("Target berat     : %.1f kg%n", goal.getTargetWeightKg());
+            System.out.printf("Selisih berat    : %.1f kg%n", diff);
+            System.out.printf("TDEE             : %.0f kkal/hari%n", goalService.getTdee(currentUser));
+            System.out.printf("Target kalori    : %.0f kkal/hari%n",
+                    goalService.getDailyCalorieTarget(currentUser));
+        } catch (GoalNotSetException e) {
+            System.out.println(e.getMessage());
+        }
+    }
     // ---------- helper ----------
 
     private void requireUser() {
