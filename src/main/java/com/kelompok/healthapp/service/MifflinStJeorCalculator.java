@@ -1,11 +1,19 @@
+package com.kelompok.healthapp.service;
+
+import com.kelompok.healthapp.exception.InvalidInputException;
+import com.kelompok.healthapp.model.ActivityLevel;
+import com.kelompok.healthapp.model.BmiCategory;
+import com.kelompok.healthapp.model.Gender;
+
 public class MifflinStJeorCalculator implements CalorieCalculator {
 
     @Override
-    public double calculateBmr(double w, double h, int age, Gender g) {
-        if (w <= 0 || h <= 0 || age <= 0)
-            throw new InvalidInputException("Berat, tinggi, dan umur harus > 0");
-        double base = 10 * w + 6.25 * h - 5 * age;
-        return g == Gender.MALE ? base + 5 : base - 161;
+    public double calculateBmr(double weightKg, double heightCm, int age, Gender gender) {
+        if (weightKg <= 0 || heightCm <= 0 || age <= 0) {
+            throw new InvalidInputException("Berat, tinggi, dan umur harus lebih dari 0");
+        }
+        double base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+        return gender == Gender.MALE ? base + 5 : base - 161;
     }
 
     @Override
@@ -14,11 +22,12 @@ public class MifflinStJeorCalculator implements CalorieCalculator {
     }
 
     @Override
-    public double calculateBmi(double w, double heightCm) {
-        if (w <= 0 || heightCm <= 0)
-            throw new InvalidInputException("Berat dan tinggi harus > 0");
-        double m = heightCm / 100.0;
-        return w / (m * m);
+    public double calculateBmi(double weightKg, double heightCm) {
+        if (weightKg <= 0 || heightCm <= 0) {
+            throw new InvalidInputException("Berat dan tinggi harus lebih dari 0");
+        }
+        double heightM = heightCm / 100.0;
+        return weightKg / (heightM * heightM);
     }
 
     @Override

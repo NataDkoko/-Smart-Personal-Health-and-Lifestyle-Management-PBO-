@@ -1,5 +1,7 @@
-package main.java.com.kelompok.healthapp.exception;
+package com.kelompok.healthapp.exception;
 
-public class InvalidInputException {
-    
+public class InvalidInputException extends RuntimeException {
+    public InvalidInputException(String message) {
+        super(message);
+    }
 }
