@@ -8,6 +8,7 @@ public abstract class Activity {
 
     private String id;
     private String name;
+    private String userId;
     private int durationMinutes;
     private LocalDate date;
 
@@ -47,4 +48,6 @@ public abstract class Activity {
     public String getName() { return name; }
     public int getDurationMinutes() { return durationMinutes; }
     public LocalDate getDate() { return date; }
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 }
