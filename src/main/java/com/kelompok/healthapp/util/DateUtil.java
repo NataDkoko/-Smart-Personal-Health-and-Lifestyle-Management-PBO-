@@ -16,6 +16,10 @@ public class DateUtil {
         return LocalDate.now();
     }
 
+    public static boolean isSameDay(LocalDate a, LocalDate b) {
+        return a != null && a.equals(b);
+    }
+
     public static String format(LocalDate date) {
         return date.format(FORMAT);
     }

@@ -1,6 +1,8 @@
 package com.kelompok.healthapp.ui;
 
+import com.kelompok.healthapp.exception.DataNotFoundException;
 import com.kelompok.healthapp.exception.InvalidInputException;
+import com.kelompok.healthapp.exception.StorageException;
 import com.kelompok.healthapp.model.ActivityLevel;
 import com.kelompok.healthapp.model.BmiCategory;
 import com.kelompok.healthapp.model.Gender;
@@ -38,13 +40,20 @@ public class MainApp {
                     case "1" -> registerUser();
                     case "2" -> selectUser();
                     case "3" -> showProfile();
+                    // 4-5: menu target (Anggota 3)
+                    case "6" -> updateProfile();
+                    case "7" -> deleteUser();
                     // TODO Anggota 2: menu aktivitas, makanan, air, tidur
-                    // TODO Anggota 3: menu target, dashboard, rekomendasi
+                    // TODO Anggota 3: dashboard, rekomendasi
                     case "0" -> running = false;
                     default -> System.out.println("Pilihan tidak valid.");
                 }
             } catch (InvalidInputException e) {
                 System.out.println("Input salah: " + e.getMessage());
+            } catch (DataNotFoundException e) {
+                System.out.println("Data tidak ditemukan: " + e.getMessage());
+            } catch (StorageException e) {
+                System.out.println("Gagal akses penyimpanan: " + e.getMessage());
             } catch (RuntimeException e) {
                 System.out.println("Terjadi kesalahan: " + e.getMessage());
             }
@@ -58,6 +67,8 @@ public class MainApp {
         System.out.println("1. Daftar user baru");
         System.out.println("2. Pilih user");
         System.out.println("3. Lihat profil & kalori");
+        System.out.println("6. Ubah profil / berat badan");
+        System.out.println("7. Hapus user");
         System.out.println("0. Keluar");
         System.out.print("Pilih: ");
     }
@@ -91,7 +102,7 @@ public class MainApp {
         if (idx < 1 || idx > users.size()) {
             throw new InvalidInputException("Nomor user tidak ada");
         }
-        currentUser = users.get(idx - 1);
+        currentUser = userRepo.getById(users.get(idx - 1).getId());
         System.out.println("User aktif: " + currentUser.getName());
     }
 
@@ -113,6 +124,40 @@ public class MainApp {
         System.out.printf("TDEE     : %.0f kkal/hari%n", tdee);
     }
 
+    private void updateProfile() {
+        requireUser();
+        HealthProfile p = currentUser.getProfile();
+        System.out.println("Kosongkan (Enter) kalau tidak ingin mengubah.");
+
+        System.out.print("Berat baru (kg) [sekarang " + p.getWeightKg() + "]: ");
+        String w = scanner.nextLine().trim();
+        if (!w.isEmpty()) {
+            p.setWeightKg(parseDouble(w));
+        }
+
+        System.out.print("Tinggi baru (cm) [sekarang " + p.getHeightCm() + "]: ");
+        String h = scanner.nextLine().trim();
+        if (!h.isEmpty()) {
+            p.setHeightCm(parseDouble(h));
+        }
+
+        userRepo.save(currentUser);
+        System.out.println("Profil berhasil diperbarui.");
+    }
+
+    private void deleteUser() {
+        requireUser();
+        System.out.print("Yakin hapus user " + currentUser.getName() + "? (y/n): ");
+        String answer = scanner.nextLine().trim();
+        if (answer.equalsIgnoreCase("y")) {
+            userRepo.delete(currentUser.getId());
+            System.out.println("User dihapus.");
+            currentUser = null;
+        } else {
+            System.out.println("Dibatalkan.");
+        }
+    }
+
     // ---------- helper ----------
 
     private void requireUser() {
@@ -132,8 +177,12 @@ public class MainApp {
 
     private double readDouble(String prompt) {
         System.out.print(prompt);
+        return parseDouble(scanner.nextLine().trim());
+    }
+
+    private double parseDouble(String text) {
         try {
-            return Double.parseDouble(scanner.nextLine().trim());
+            return Double.parseDouble(text);
         } catch (NumberFormatException e) {
             throw new InvalidInputException("Harus berupa angka");
         }
