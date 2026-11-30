@@ -32,6 +32,8 @@ import com.kelompok.healthapp.service.NutritionService;
 import com.kelompok.healthapp.service.SleepService;
 import com.kelompok.healthapp.util.ValidationUtil;
 import com.kelompok.healthapp.util.ValidationUtil;
+import com.kelompok.healthapp.service.DailySummaryService;
+import com.kelompok.healthapp.service.recommendation.RecommendationEngine;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -58,7 +60,12 @@ public class MainApp {
             new JsonRepository<>("data/water_logs.json", WaterLog.class, WaterLog::getId));
     private final SleepService sleepService = new SleepService(
             new JsonRepository<>("data/sleep_logs.json", SleepLog.class, SleepLog::getId));
-
+    private final DailySummaryService summaryService = new DailySummaryService(
+            goalService, activityService, nutritionService, hydrationService, sleepService);
+    private final RecommendationEngine recommendationEngine =
+            new RecommendationEngine(goalService, summaryService);
+    private final DashboardMenu dashboard =
+            new DashboardMenu(summaryService, recommendationEngine);
     private User currentUser; // user yang sedang dipakai
 
     public static void main(String[] args) {
@@ -85,7 +92,8 @@ public class MainApp {
                     case "10" -> addWater();
                     case "11" -> addSleep();
                     case "12" -> showTodayTracking();
-                    // TODO Anggota 3: dashboard, rekomendasi
+                    case "13" -> { requireUser(); dashboard.showSummary(currentUser); }
+                    case "14" -> { requireUser(); dashboard.showRecommendations(currentUser); }
                     case "0" -> running = false;
                     default -> System.out.println("Pilihan tidak valid.");
                 }
@@ -117,6 +125,8 @@ public class MainApp {
         System.out.println("10. Catat air minum");
         System.out.println("11. Catat tidur");
         System.out.println("12. Ringkasan tracking hari ini");
+        System.out.println("13. Ringkasan harian (dashboard)");
+        System.out.println("14. Rekomendasi kebiasaan sehat");
         System.out.println("0. Keluar");
         System.out.print("Pilih: ");
     }
