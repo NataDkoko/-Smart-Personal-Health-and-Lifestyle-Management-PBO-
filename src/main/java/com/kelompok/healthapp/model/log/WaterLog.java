@@ -29,6 +29,7 @@ public class WaterLog {
     }
 
     public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public int getVolumeMl() { return volumeMl; }
     public LocalDate getDate() { return date; }
     public String getUserId() { return userId; }

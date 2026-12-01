@@ -1,5 +1,10 @@
 package com.kelompok.healthapp.ui;
 
+import com.kelompok.healthapp.repository.JdbcActivityRepository;
+import com.kelompok.healthapp.repository.JdbcMealRepository;
+import com.kelompok.healthapp.repository.JdbcSleepLogRepository;
+import com.kelompok.healthapp.repository.JdbcUserRepository;
+import com.kelompok.healthapp.repository.JdbcWaterLogRepository;
 import com.kelompok.healthapp.exception.DataNotFoundException;
 import com.kelompok.healthapp.exception.GoalNotSetException;
 import com.kelompok.healthapp.exception.InvalidInputException;
@@ -21,7 +26,6 @@ import com.kelompok.healthapp.model.log.SleepLog;
 import com.kelompok.healthapp.model.log.WaterLog;
 import com.kelompok.healthapp.model.nutrition.Meal;
 import com.kelompok.healthapp.model.nutrition.MealType;
-import com.kelompok.healthapp.repository.JsonRepository;
 import com.kelompok.healthapp.repository.Repository;
 import com.kelompok.healthapp.service.ActivityService;
 import com.kelompok.healthapp.service.CalorieCalculator;
@@ -47,19 +51,14 @@ public class MainApp {
     private final Scanner scanner = new Scanner(System.in);
 
     // ---------- penyimpanan & service ----------
-    private final Repository<User> userRepo =
-            new JsonRepository<>("data/users.json", User.class, User::getId);
+    private final Repository<User> userRepo = new JdbcUserRepository();
     private final CalorieCalculator calculator = new MifflinStJeorCalculator();
     private final GoalService goalService = new GoalService(userRepo, calculator);
 
-    private final Repository<Activity> activityRepo =
-            new JsonRepository<>("data/activities.json", Activity.class, Activity::getId);
-    private final Repository<Meal> mealRepo =
-            new JsonRepository<>("data/meals.json", Meal.class, Meal::getId);
-    private final Repository<WaterLog> waterRepo =
-            new JsonRepository<>("data/water_logs.json", WaterLog.class, WaterLog::getId);
-    private final Repository<SleepLog> sleepRepo =
-            new JsonRepository<>("data/sleep_logs.json", SleepLog.class, SleepLog::getId);
+    private final Repository<Activity> activityRepo = new JdbcActivityRepository();
+    private final Repository<Meal> mealRepo = new JdbcMealRepository();
+    private final Repository<WaterLog> waterRepo = new JdbcWaterLogRepository();
+    private final Repository<SleepLog> sleepRepo = new JdbcSleepLogRepository();
 
     private final ActivityService activityService = new ActivityService(activityRepo);
     private final NutritionService nutritionService = new NutritionService(mealRepo);

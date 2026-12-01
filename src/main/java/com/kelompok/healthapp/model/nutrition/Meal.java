@@ -34,6 +34,7 @@ public class Meal {
     }
 
     public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public MealType getType() { return type; }
     public LocalDate getDate() { return date; }
     public List<FoodItem> getFoods() { return new ArrayList<>(foods); }

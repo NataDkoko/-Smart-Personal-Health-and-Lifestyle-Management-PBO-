@@ -29,6 +29,7 @@ public class SleepLog {
     }
 
     public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public LocalDateTime getSleepTime() { return sleepTime; }
     public LocalDateTime getWakeTime() { return wakeTime; }
     public String getUserId() { return userId; }
