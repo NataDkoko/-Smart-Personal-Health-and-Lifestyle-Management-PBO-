@@ -37,8 +37,7 @@ public class MainView extends BorderPane {
         mealBtn.setOnAction(e -> show(new MealView(ctx)));
         waterBtn.setOnAction(e -> show(new WaterView(ctx)));
         sleepBtn.setOnAction(e -> show(new SleepView(ctx)));
-        goalBtn.setOnAction(e -> show(placeholder("Target", Material2AL.FLAG)));
-
+        goalBtn.setOnAction(e -> show(new TargetView(ctx)));
         // Mencegah tombol aktif "mati" kalau diklik dua kali
         group.selectedToggleProperty().addListener((obs, old, now) -> {
             if (now == null && old != null) {
@@ -91,15 +90,4 @@ public class MainView extends BorderPane {
         content.getChildren().setAll(view);
     }
 
-    private Node placeholder(String title, Ikon icon) {
-        FontIcon big = new FontIcon(icon);
-        big.setIconSize(48);
-        Label name = new Label(title);
-        name.getStyleClass().add(Styles.TITLE_2);
-        Label info = new Label("Halaman ini dibuat di langkah berikutnya.");
-        info.getStyleClass().add(Styles.TEXT_MUTED);
-        VBox box = new VBox(10, big, name, info);
-        box.setAlignment(Pos.CENTER);
-        return box;
-    }
 }
