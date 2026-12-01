@@ -34,7 +34,7 @@ public class MainView extends BorderPane {
 
         summaryBtn.setOnAction(e -> show(new SummaryView(ctx)));
         activityBtn.setOnAction(e -> show(new ActivityView(ctx)));
-        mealBtn.setOnAction(e -> show(placeholder("Makanan", Material2MZ.RESTAURANT)));
+        mealBtn.setOnAction(e -> show(new MealView(ctx)));
         waterBtn.setOnAction(e -> show(placeholder("Air", Material2AL.LOCAL_DRINK)));
         sleepBtn.setOnAction(e -> show(placeholder("Tidur", Material2AL.HOTEL)));
         goalBtn.setOnAction(e -> show(placeholder("Target", Material2AL.FLAG)));
