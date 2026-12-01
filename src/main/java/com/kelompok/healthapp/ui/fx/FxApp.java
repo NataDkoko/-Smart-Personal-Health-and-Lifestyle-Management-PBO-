@@ -27,7 +27,7 @@ public class FxApp extends Application {
 
     private void onUserSelected(User user) {
         ctx.setCurrentUser(user);
-        scene.setRoot(new HomeView(ctx, this::onLogout));
+        scene.setRoot(new MainView(ctx, this::onLogout));
     }
 
     private void onLogout() {
