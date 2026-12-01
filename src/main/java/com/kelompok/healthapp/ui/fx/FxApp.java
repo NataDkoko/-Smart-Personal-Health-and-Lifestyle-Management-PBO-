@@ -4,7 +4,6 @@ import atlantafx.base.theme.PrimerLight;
 import com.kelompok.healthapp.model.User;
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 public class FxApp extends Application {
@@ -37,8 +36,8 @@ public class FxApp extends Application {
     }
 
     private void onRegister() {
-        new Alert(Alert.AlertType.INFORMATION,
-                "Form pendaftaran dibuat di langkah berikutnya.").show();
+    scene.setRoot(new RegisterView(ctx, this::onUserSelected,
+            () -> scene.setRoot(createLoginView())));
     }
 
     public static void main(String[] args) {
