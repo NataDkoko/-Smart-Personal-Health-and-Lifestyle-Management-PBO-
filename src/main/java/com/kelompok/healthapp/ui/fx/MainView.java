@@ -26,18 +26,23 @@ public class MainView extends BorderPane {
     public MainView(AppContext ctx, Runnable onLogout) {
         ToggleGroup group = new ToggleGroup();
         ToggleButton summaryBtn = navButton("Ringkasan", Material2AL.DASHBOARD, group);
+        ToggleButton profileBtn = navButton("Profil", Material2MZ.PERSON, group);
         ToggleButton activityBtn = navButton("Aktivitas", Material2AL.FITNESS_CENTER, group);
         ToggleButton mealBtn = navButton("Makanan", Material2MZ.RESTAURANT, group);
         ToggleButton waterBtn = navButton("Air", Material2AL.LOCAL_DRINK, group);
         ToggleButton sleepBtn = navButton("Tidur", Material2AL.HOTEL, group);
         ToggleButton goalBtn = navButton("Target", Material2AL.FLAG, group);
+        ToggleButton tipsBtn = navButton("Rekomendasi", Material2MZ.STAR, group);
 
         summaryBtn.setOnAction(e -> show(new SummaryView(ctx)));
+        profileBtn.setOnAction(e -> show(new ProfileView(ctx, onLogout)));
         activityBtn.setOnAction(e -> show(new ActivityView(ctx)));
         mealBtn.setOnAction(e -> show(new MealView(ctx)));
         waterBtn.setOnAction(e -> show(new WaterView(ctx)));
         sleepBtn.setOnAction(e -> show(new SleepView(ctx)));
         goalBtn.setOnAction(e -> show(new TargetView(ctx)));
+        tipsBtn.setOnAction(e -> show(new RecommendationView(ctx)));
+
         // Mencegah tombol aktif "mati" kalau diklik dua kali
         group.selectedToggleProperty().addListener((obs, old, now) -> {
             if (now == null && old != null) {
@@ -56,7 +61,7 @@ public class MainView extends BorderPane {
         logout.setOnAction(e -> onLogout.run());
 
         VBox sidebar = new VBox(6, userName, new Separator(),
-                summaryBtn, activityBtn, mealBtn, waterBtn, sleepBtn, goalBtn,
+                summaryBtn, profileBtn, activityBtn, mealBtn, waterBtn, sleepBtn, goalBtn, tipsBtn,
                 spacer, logout);
         sidebar.setPadding(new Insets(16));
         sidebar.setPrefWidth(220);
