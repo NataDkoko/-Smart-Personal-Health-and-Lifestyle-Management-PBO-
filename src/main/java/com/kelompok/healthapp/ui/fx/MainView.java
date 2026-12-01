@@ -33,7 +33,7 @@ public class MainView extends BorderPane {
         ToggleButton goalBtn = navButton("Target", Material2AL.FLAG, group);
 
         summaryBtn.setOnAction(e -> show(new SummaryView(ctx)));
-        activityBtn.setOnAction(e -> show(placeholder("Aktivitas", Material2AL.FITNESS_CENTER)));
+        activityBtn.setOnAction(e -> show(new ActivityView(ctx)));
         mealBtn.setOnAction(e -> show(placeholder("Makanan", Material2MZ.RESTAURANT)));
         waterBtn.setOnAction(e -> show(placeholder("Air", Material2AL.LOCAL_DRINK)));
         sleepBtn.setOnAction(e -> show(placeholder("Tidur", Material2AL.HOTEL)));
