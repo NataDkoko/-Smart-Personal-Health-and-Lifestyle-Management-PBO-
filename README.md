@@ -3,47 +3,71 @@
 **UAS Pemrograman Berorientasi Objek 2026 - Universitas Siliwangi**
 Tema: D03 - Smart Personal Health and Lifestyle Management
 
-Aplikasi CLI untuk mengelola pola hidup sehat: profil pengguna, BMI, BMR dan TDEE,
+Aplikasi desktop JavaFX untuk mengelola pola hidup sehat: profil pengguna, BMI, BMR dan TDEE,
 target berat badan, pencatatan aktivitas fisik, makanan, air minum, dan tidur,
 ringkasan harian, serta rekomendasi kebiasaan sehat.
 
 ## Teknologi
 - Java 17
+- JavaFX 21
 - Maven
-- Gson (penyimpanan JSON)
-- JUnit 5 (pengujian)
+- MySQL / JDBC
+- Gson
+- AtlantaFX
+- Ikonli
+- JUnit 5
+- Surefire (JUnit test runner)
 
 ## Cara Menjalankan
 1. Pastikan JDK 17 terpasang.
-2. Clone repository, lalu buka foldernya di VS Code atau IntelliJ IDEA.
-3. Tunggu Maven selesai memuat dependency.
-4. Buka `src/main/java/com/kelompok/healthapp/ui/MainApp.java`.
-5. Klik **Run** di atas method `main`.
+2. Pasang dan jalankan MySQL melalui Laragon atau instalasi MySQL lainnya.
+3. Jalankan seluruh perintah SQL pada `database/schema.sql` untuk membuat database `healthapp` beserta tabelnya.
+4. Pastikan koneksi database di `src/main/java/com/kelompok/healthapp/repository/DatabaseConnection.java` sesuai dengan MySQL yang digunakan:
+   - Host: `localhost`
+   - Port: `3306`
+   - Database: `healthapp`
+   - User: `root`
+   - Password: kosong secara default
+5. Clone repository, lalu buka foldernya di VS Code atau IntelliJ IDEA.
+6. Tunggu Maven selesai memuat dependency.
+7. Jalankan aplikasi melalui Maven:
 
-Menjalankan test: buka panel **Testing** lalu **Run Tests**, atau `mvn test` jika Maven terpasang.
+```bash
+mvn javafx:run
+```
 
-Data tersimpan otomatis di folder `data/` (dibuat saat pertama kali menyimpan).
+Atau jalankan class `com.kelompok.healthapp.ui.fx.Launcher` dengan konfigurasi JavaFX dari IDE.
 
-## Menu Aplikasi
-| No | Menu |
+Menjalankan test:
+
+```bash
+mvn test
+```
+
+Data pengguna dan tracking disimpan otomatis ke MySQL pada database `healthapp`.
+
+## Fitur Aplikasi
+| Fitur | Fungsi |
 |---|---|
-| 1-2 | Daftar user baru, pilih user |
-| 3 | Lihat profil, BMI, BMR, TDEE |
-| 4-5 | Tetapkan dan lihat target |
-| 6-7 | Ubah profil, hapus user beserta datanya |
-| 8-11 | Catat aktivitas, makanan, air, tidur |
-| 12 | Ringkasan tracking hari ini |
-| 13 | Dashboard ringkasan harian |
-| 14 | Rekomendasi kebiasaan sehat |
+| Login dan registrasi | Membuat pengguna baru dan memilih pengguna aktif |
+| Profil | Melihat serta mengubah profil, BMI, BMR, dan TDEE |
+| Target | Menetapkan dan melihat target berat badan |
+| Aktivitas | Mencatat aktivitas fisik |
+| Nutrisi | Mencatat makanan dan kebutuhan kalori |
+| Air minum | Mencatat intake air harian |
+| Tidur | Mencatat waktu tidur dan bangun |
+| Ringkasan | Menampilkan ringkasan tracking harian |
+| Dashboard | Menampilkan ringkasan kesehatan secara visual |
+| Rekomendasi | Memberikan rekomendasi kebiasaan sehat |
 
 ## Struktur Package
 ```
 com.kelompok.healthapp
 ├── model/       User, HealthProfile, enum, activity, nutrition, log, goal
 ├── service/     kalkulator, service tracking, ringkasan, recommendation
-├── repository/  Repository, JsonRepository, GsonFactory, adapter
+├── repository/  Repository, JDBC repository, JsonRepository, GsonFactory, adapter
 ├── exception/   custom exception
-├── ui/          MainApp, DashboardMenu
+├── ui/          JavaFX, DashboardMenu, Login, Registrasi, serta halaman fitur
 └── util/        ValidationUtil, DateUtil
 ```
 
